@@ -2,8 +2,8 @@ use std::collections::HashMap;
 use std::net::{UdpSocket, Ipv4Addr};
 use std::sync::{Arc, Mutex};
 use tauri::{Emitter, AppHandle};
+use socket2::{Socket, Domain, Type, Protocol};
 
-const MULTICAST_ADDR: &str = "239.0.0.1:9999";
 const FRAME_TIMEOUT_MS: u64 = 2000; // Discard incomplete frames after 2s
 
 pub struct UdpClient {
@@ -14,8 +14,18 @@ pub struct UdpClient {
 
 impl UdpClient {
     pub fn new() -> Result<Self, String> {
-        let socket = UdpSocket::bind("0.0.0.0:9999")
+        // Create socket with SO_REUSEADDR to allow rebinding
+        let socket = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::UDP))
+            .map_err(|e| format!("Failed to create socket: {}", e))?;
+        
+        socket.set_reuse_address(true)
+            .map_err(|e| format!("Failed to set reuse address: {}", e))?;
+        
+        let addr = "0.0.0.0:9999".parse::<std::net::SocketAddr>().unwrap();
+        socket.bind(&addr.into())
             .map_err(|e| format!("Failed to bind: {}", e))?;
+        
+        let socket: UdpSocket = socket.into();
         
         socket.join_multicast_v4(
             &"239.0.0.1".parse::<Ipv4Addr>().unwrap(),

@@ -26,4 +26,5 @@ tokio = { version = "1", features = ["full"] }
 image = "0.25"
 base64 = "0.22"
 scrap = "0.5"
+socket2 = "0.5"
 
