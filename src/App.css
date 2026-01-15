@@ -1,0 +1,139 @@
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.container {
+  margin: 0;
+  padding: 2rem;
+  text-align: center;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 2.5em;
+  margin-bottom: 1em;
+}
+
+h2 {
+  font-size: 1.8em;
+  margin-bottom: 1em;
+}
+
+.mode-selection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.mode-btn {
+  font-size: 1.5em;
+  padding: 1.5rem 3rem;
+  border-radius: 12px;
+  border: 2px solid #646cff;
+  background-color: #1a1a1a;
+  cursor: pointer;
+  transition: all 0.3s;
+  min-width: 300px;
+}
+
+.mode-btn:hover {
+  background-color: #646cff;
+  transform: scale(1.05);
+}
+
+.controls {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin: 2rem 0;
+}
+
+button {
+  font-size: 1.2em;
+  padding: 0.8rem 2rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.start-btn {
+  background-color: #4caf50;
+  color: white;
+}
+
+.start-btn:hover {
+  background-color: #45a049;
+}
+
+.stop-btn {
+  background-color: #f44336;
+  color: white;
+}
+
+.stop-btn:hover {
+  background-color: #da190b;
+}
+
+.back-btn {
+  background-color: #666;
+  color: white;
+}
+
+.back-btn:hover {
+  background-color: #555;
+}
+
+.status {
+  margin-top: 1rem;
+  padding: 1rem;
+  background-color: #333;
+  border-radius: 8px;
+}
+
+.status-active {
+  margin-top: 1rem;
+  padding: 1rem;
+  background-color: #2d5016;
+  border: 2px solid #4caf50;
+  border-radius: 8px;
+  font-size: 1.2em;
+}
+
+.screen-display {
+  margin-top: 2rem;
+  border: 2px solid #646cff;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #000;
+}
+
+.screen-display img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color: #213547;
+    background-color: #ffffff;
+  }
+  
+  .mode-btn {
+    background-color: #f9f9f9;
+  }
+}

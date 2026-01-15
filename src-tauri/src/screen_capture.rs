@@ -1,0 +1,111 @@
+use scrap::{Capturer, Display};
+use image::{ImageBuffer, RgbaImage, DynamicImage};
+use std::io::Cursor;
+use std::thread;
+use std::time::Duration;
+
+pub fn capture_screen() -> Result<Vec<u8>, String> {
+    // Get primary display
+    let display = Display::primary()
+        .map_err(|e| format!("Failed to get primary display: {}", e))?;
+    
+    let width = display.width();
+    let height = display.height();
+    
+    // Create capturer
+    let mut capturer = Capturer::new(display)
+        .map_err(|e| format!("Failed to create capturer: {}", e))?;
+    
+    // Try to capture frame (may need retry)
+    let buffer = loop {
+        match capturer.frame() {
+            Ok(frame) => break frame,
+            Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                // Frame not ready yet, wait a bit
+                thread::sleep(Duration::from_millis(10));
+                continue;
+            }
+            Err(e) => return Err(format!("Failed to capture frame: {}", e)),
+        }
+    };
+    
+    // Convert BGRA to RGBA
+    let mut rgba_data = Vec::with_capacity(buffer.len());
+    for chunk in buffer.chunks_exact(4) {
+        rgba_data.push(chunk[2]); // R
+        rgba_data.push(chunk[1]); // G
+        rgba_data.push(chunk[0]); // B
+        rgba_data.push(chunk[3]); // A
+    }
+    
+    // Create image
+    let img: RgbaImage = ImageBuffer::from_raw(width as u32, height as u32, rgba_data)
+        .ok_or("Failed to create image buffer")?;
+    
+    // Encode to JPEG with compression
+    let mut buffer = Cursor::new(Vec::new());
+    DynamicImage::ImageRgba8(img)
+        .write_to(&mut buffer, image::ImageFormat::Jpeg)
+        .map_err(|e| format!("Failed to encode JPEG: {}", e))?;
+    
+    Ok(buffer.into_inner())
+}
+
+// Alternative: Capture with quality control
+pub fn capture_screen_with_quality(quality: u8) -> Result<Vec<u8>, String> {
+    let display = Display::primary()
+        .map_err(|e| format!("Failed to get primary display: {}", e))?;
+    
+    let width = display.width();
+    let height = display.height();
+    
+    let mut capturer = Capturer::new(display)
+        .map_err(|e| format!("Failed to create capturer: {}", e))?;
+    
+    let buffer = loop {
+        match capturer.frame() {
+            Ok(frame) => break frame,
+            Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                thread::sleep(Duration::from_millis(10));
+                continue;
+            }
+            Err(e) => return Err(format!("Failed to capture frame: {}", e)),
+        }
+    };
+    
+    // Convert BGRA to RGBA
+    let mut rgba_data = Vec::with_capacity(buffer.len());
+    for chunk in buffer.chunks_exact(4) {
+        rgba_data.push(chunk[2]); // R
+        rgba_data.push(chunk[1]); // G
+        rgba_data.push(chunk[0]); // B
+        rgba_data.push(chunk[3]); // A
+    }
+    
+    let img: RgbaImage = ImageBuffer::from_raw(width as u32, height as u32, rgba_data)
+        .ok_or("Failed to create image buffer")?;
+    
+    // Encode with custom quality
+    let mut buffer = Cursor::new(Vec::new());
+    let mut encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buffer, quality);
+    encoder.encode(
+        img.as_raw(),
+        width as u32,
+        height as u32,
+        image::ExtendedColorType::Rgba8
+    ).map_err(|e| format!("Failed to encode JPEG: {}", e))?;
+    
+    Ok(buffer.into_inner())
+}
+
+// Get available displays
+pub fn get_displays() -> Result<Vec<(usize, usize, usize)>, String> {
+    let displays = Display::all()
+        .map_err(|e| format!("Failed to get displays: {}", e))?;
+    
+    Ok(displays
+        .iter()
+        .enumerate()
+        .map(|(idx, d)| (idx, d.width(), d.height()))
+        .collect())
+}
