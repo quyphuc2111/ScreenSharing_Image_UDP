@@ -1,11 +1,11 @@
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6;
   font-weight: 400;
 
   color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  color: #e8eaed;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -13,45 +13,77 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
 .container {
   margin: 0;
   padding: 2rem;
   text-align: center;
   min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
 h1 {
-  font-size: 2.5em;
-  margin-bottom: 1em;
+  font-size: 2.8em;
+  margin-bottom: 0.5em;
+  color: #ffffff;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  font-weight: 700;
 }
 
 h2 {
   font-size: 1.8em;
   margin-bottom: 1em;
+  color: #ffffff;
+  font-weight: 600;
 }
 
 .mode-selection {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  margin-top: 2rem;
+  gap: 1.5rem;
+  margin-top: 3rem;
 }
 
 .mode-btn {
   font-size: 1.5em;
-  padding: 1.5rem 3rem;
-  border-radius: 12px;
-  border: 2px solid #646cff;
-  background-color: #1a1a1a;
+  padding: 1.8rem 3.5rem;
+  border-radius: 16px;
+  border: none;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
   cursor: pointer;
-  transition: all 0.3s;
-  min-width: 300px;
+  transition: all 0.3s ease;
+  min-width: 350px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  font-weight: 600;
 }
 
 .mode-btn:hover {
-  background-color: #646cff;
-  transform: scale(1.05);
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+}
+
+.server-mode,
+.client-mode {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 2.5rem;
+  border-radius: 20px;
+  max-width: 800px;
+  margin: 2rem auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.server-mode h2,
+.client-mode h2 {
+  color: #667eea;
+  margin-bottom: 1.5rem;
 }
 
 .controls {
@@ -59,81 +91,123 @@ h2 {
   gap: 1rem;
   justify-content: center;
   margin: 2rem 0;
+  flex-wrap: wrap;
 }
 
 button {
   font-size: 1.2em;
-  padding: 0.8rem 2rem;
-  border-radius: 8px;
-  border: 1px solid transparent;
+  padding: 1rem 2.5rem;
+  border-radius: 12px;
+  border: none;
   cursor: pointer;
-  transition: all 0.25s;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+button:active {
+  transform: scale(0.98);
 }
 
 .start-btn {
-  background-color: #4caf50;
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
   color: white;
 }
 
 .start-btn:hover {
-  background-color: #45a049;
+  background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+  box-shadow: 0 6px 20px rgba(17, 153, 142, 0.4);
 }
 
 .stop-btn {
-  background-color: #f44336;
+  background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
   color: white;
 }
 
 .stop-btn:hover {
-  background-color: #da190b;
+  background: linear-gradient(135deg, #f45c43 0%, #eb3349 100%);
+  box-shadow: 0 6px 20px rgba(235, 51, 73, 0.4);
 }
 
 .back-btn {
-  background-color: #666;
-  color: white;
+  background: linear-gradient(135deg, #757F9A 0%, #D7DDE8 100%);
+  color: #333;
 }
 
 .back-btn:hover {
-  background-color: #555;
+  background: linear-gradient(135deg, #D7DDE8 0%, #757F9A 100%);
+  box-shadow: 0 6px 20px rgba(117, 127, 154, 0.4);
 }
 
 .status {
-  margin-top: 1rem;
-  padding: 1rem;
-  background-color: #333;
-  border-radius: 8px;
+  margin-top: 1.5rem;
+  padding: 1.2rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px;
+  font-size: 1.1em;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
 .status-active {
-  margin-top: 1rem;
-  padding: 1rem;
-  background-color: #2d5016;
-  border: 2px solid #4caf50;
-  border-radius: 8px;
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+  color: white;
+  border: none;
+  border-radius: 12px;
   font-size: 1.2em;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(17, 153, 142, 0.3);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 6px 20px rgba(17, 153, 142, 0.3);
+  }
+  50% {
+    box-shadow: 0 6px 30px rgba(17, 153, 142, 0.6);
+  }
 }
 
 .screen-display {
   margin-top: 2rem;
-  border: 2px solid #646cff;
-  border-radius: 8px;
+  border: 3px solid #667eea;
+  border-radius: 16px;
   overflow: hidden;
   background-color: #000;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
 }
 
-.screen-display img {
+.screen-display img,
+.screen-display canvas {
   max-width: 100%;
   height: auto;
   display: block;
 }
 
+/* Display info styling */
+.server-mode .status {
+  background: rgba(102, 126, 234, 0.1);
+  color: #333;
+  border: 2px solid #667eea;
+  text-align: left;
+}
+
+.server-mode .status strong {
+  color: #667eea;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.server-mode .status div {
+  padding: 0.3rem 0;
+  color: #555;
+}
+
 @media (prefers-color-scheme: light) {
   :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  
-  .mode-btn {
-    background-color: #f9f9f9;
+    color: #e8eaed;
   }
 }

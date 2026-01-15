@@ -54,14 +54,17 @@ pub fn capture_screen() -> Result<Vec<u8>, String> {
         dynamic_img = dynamic_img.resize(MAX_WIDTH, new_height, image::imageops::FilterType::Lanczos3);
     }
     
+    // Convert RGBA to RGB (JPEG doesn't support alpha channel)
+    let rgb_img = dynamic_img.to_rgb8();
+    
     // Encode to JPEG with compression
     let mut buffer = Cursor::new(Vec::new());
     let mut encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buffer, JPEG_QUALITY);
     encoder.encode(
-        dynamic_img.as_bytes(),
-        dynamic_img.width(),
-        dynamic_img.height(),
-        dynamic_img.color().into()
+        rgb_img.as_raw(),
+        rgb_img.width(),
+        rgb_img.height(),
+        image::ExtendedColorType::Rgb8
     ).map_err(|e| format!("Failed to encode JPEG: {}", e))?;
     
     Ok(buffer.into_inner())
@@ -101,14 +104,17 @@ pub fn capture_screen_with_quality(quality: u8) -> Result<Vec<u8>, String> {
     let img: RgbaImage = ImageBuffer::from_raw(width as u32, height as u32, rgba_data)
         .ok_or("Failed to create image buffer")?;
     
+    // Convert RGBA to RGB (JPEG doesn't support alpha channel)
+    let rgb_img = DynamicImage::ImageRgba8(img).to_rgb8();
+    
     // Encode with custom quality
     let mut buffer = Cursor::new(Vec::new());
     let mut encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buffer, quality);
     encoder.encode(
-        img.as_raw(),
+        rgb_img.as_raw(),
         width as u32,
         height as u32,
-        image::ExtendedColorType::Rgba8
+        image::ExtendedColorType::Rgb8
     ).map_err(|e| format!("Failed to encode JPEG: {}", e))?;
     
     Ok(buffer.into_inner())

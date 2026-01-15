@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import "./App.css";
@@ -15,12 +15,40 @@ function App() {
   const [mode, setMode] = useState<Mode>("none");
   const [isActive, setIsActive] = useState(false);
   const [status, setStatus] = useState("");
-  const [screenImage, setScreenImage] = useState<string>("");
   const [displays, setDisplays] = useState<DisplayInfo[]>([]);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const unlisten = listen<string>("screen-frame", (event) => {
-      setScreenImage(`data:image/jpeg;base64,${event.payload}`);
+    const unlisten = listen<string>("screen-frame", async (event) => {
+      if (!canvasRef.current) return;
+
+      try {
+        // Decode base64 to blob
+        const base64Data = event.payload;
+        const binaryString = atob(base64Data);
+        const bytes = new Uint8Array(binaryString.length);
+        for (let i = 0; i < binaryString.length; i++) {
+          bytes[i] = binaryString.charCodeAt(i);
+        }
+        const blob = new Blob([bytes], { type: "image/jpeg" });
+
+        // Create ImageBitmap for better performance
+        const imageBitmap = await createImageBitmap(blob);
+
+        // Draw to canvas
+        const canvas = canvasRef.current;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          canvas.width = imageBitmap.width;
+          canvas.height = imageBitmap.height;
+          ctx.drawImage(imageBitmap, 0, 0);
+        }
+
+        // Clean up
+        imageBitmap.close();
+      } catch (error) {
+        console.error("Failed to render frame:", error);
+      }
     });
 
     // Load available displays
@@ -75,7 +103,14 @@ function App() {
       const result = await invoke<string>("stop_client");
       setStatus(result);
       setIsActive(false);
-      setScreenImage("");
+      
+      // Clear canvas
+      if (canvasRef.current) {
+        const ctx = canvasRef.current.getContext("2d");
+        if (ctx) {
+          ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+        }
+      }
     } catch (error) {
       setStatus(`Error: ${error}`);
     }
@@ -153,9 +188,9 @@ function App() {
               Quay lại
             </button>
           </div>
-          {screenImage && (
+          {isActive && (
             <div className="screen-display">
-              <img src={screenImage} alt="Screen Share" />
+              <canvas ref={canvasRef} />
             </div>
           )}
         </div>
