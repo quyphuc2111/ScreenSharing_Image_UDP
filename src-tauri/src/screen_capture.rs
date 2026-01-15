@@ -4,6 +4,9 @@ use std::io::Cursor;
 use std::thread;
 use std::time::Duration;
 
+const JPEG_QUALITY: u8 = 50; // Lower quality for smaller packets
+const MAX_WIDTH: u32 = 1280; // Scale down large screens
+
 pub fn capture_screen() -> Result<Vec<u8>, String> {
     // Get primary display
     let display = Display::primary()
@@ -42,11 +45,24 @@ pub fn capture_screen() -> Result<Vec<u8>, String> {
     let img: RgbaImage = ImageBuffer::from_raw(width as u32, height as u32, rgba_data)
         .ok_or("Failed to create image buffer")?;
     
+    let mut dynamic_img = DynamicImage::ImageRgba8(img);
+    
+    // Scale down if too large
+    if width as u32 > MAX_WIDTH {
+        let scale = MAX_WIDTH as f32 / width as f32;
+        let new_height = (height as f32 * scale) as u32;
+        dynamic_img = dynamic_img.resize(MAX_WIDTH, new_height, image::imageops::FilterType::Lanczos3);
+    }
+    
     // Encode to JPEG with compression
     let mut buffer = Cursor::new(Vec::new());
-    DynamicImage::ImageRgba8(img)
-        .write_to(&mut buffer, image::ImageFormat::Jpeg)
-        .map_err(|e| format!("Failed to encode JPEG: {}", e))?;
+    let mut encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buffer, JPEG_QUALITY);
+    encoder.encode(
+        dynamic_img.as_bytes(),
+        dynamic_img.width(),
+        dynamic_img.height(),
+        dynamic_img.color().into()
+    ).map_err(|e| format!("Failed to encode JPEG: {}", e))?;
     
     Ok(buffer.into_inner())
 }

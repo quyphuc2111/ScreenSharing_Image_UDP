@@ -4,11 +4,12 @@ use std::sync::{Arc, Mutex};
 use tauri::{Emitter, AppHandle};
 
 const MULTICAST_ADDR: &str = "239.0.0.1:9999";
+const FRAME_TIMEOUT_MS: u64 = 2000; // Discard incomplete frames after 2s
 
 pub struct UdpClient {
     socket: Arc<UdpSocket>,
     is_running: Arc<Mutex<bool>>,
-    frame_buffer: Arc<Mutex<HashMap<u32, Vec<Vec<u8>>>>>,
+    frame_buffer: Arc<Mutex<HashMap<u32, (Vec<Vec<u8>>, std::time::Instant)>>>,
 }
 
 impl UdpClient {
@@ -51,7 +52,16 @@ impl UdpClient {
                         let chunk_data = buf[12..size].to_vec();
                         
                         let mut buffer = frame_buffer.lock().unwrap();
-                        let chunks = buffer.entry(frame_id).or_insert_with(|| vec![Vec::new(); total_chunks as usize]);
+                        
+                        // Clean up old incomplete frames
+                        let now = std::time::Instant::now();
+                        buffer.retain(|_, (_, timestamp)| {
+                            now.duration_since(*timestamp).as_millis() < FRAME_TIMEOUT_MS as u128
+                        });
+                        
+                        let (chunks, _) = buffer.entry(frame_id).or_insert_with(|| {
+                            (vec![Vec::new(); total_chunks as usize], now)
+                        });
                         
                         if (chunk_idx as usize) < chunks.len() {
                             chunks[chunk_idx as usize] = chunk_data;
